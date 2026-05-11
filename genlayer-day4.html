@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Intelligent Contracts — GenLayer Day 4</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --paper: #F2EDE4;
+  --ink: #1A1208;
+  --rust: #C84B11;
+  --rust-light: #F4773A;
+  --gold: #D4A017;
+  --sage: #4A5E4A;
+  --mid: #7A6E60;
+  --border: #D5CEC4;
+  --code-bg: #1A1208;
+  --bebas: 'Bebas Neue', sans-serif;
+  --bask: 'Libre Baskerville', serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--bask);
+  overflow-x: hidden;
+}
+
+/* GRAIN */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1000;
+}
+
+/* NAV — newspaper masthead style */
+nav {
+  border-bottom: 3px double var(--ink);
+  padding: 0;
+}
+
+.nav-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 3rem;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--mid);
+  letter-spacing: 0.1em;
+}
+
+.nav-main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem 3rem;
+  gap: 2rem;
+  position: relative;
+}
+
+.nav-rule { flex: 1; height: 1px; background: var(--ink); }
+
+.nav-logo {
+  position: absolute;
+  left: 3rem;
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.nav-logo img {
+  width: 124px;
+  height: auto;
+  display: block;
+}
+
+.nav-title {
+  font-family: var(--bebas);
+  font-size: 28px;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+
+/* HERO — newspaper front page */
+.hero {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 0;
+  border-bottom: 3px double var(--ink);
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.hero-main {
+  padding: 4rem 3rem;
+  border-right: 1px solid var(--border);
+}
+
+.hero-kicker {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--rust);
+  border-bottom: 2px solid var(--rust);
+  display: inline-block;
+  padding-bottom: 4px;
+  margin-bottom: 1.5rem;
+}
+
+.hero h1 {
+  font-family: var(--bebas);
+  font-size: clamp(72px, 10vw, 130px);
+  line-height: 0.92;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  margin-bottom: 1.5rem;
+  opacity: 0;
+  animation: fadeIn 0.8s 0.2s forwards;
+}
+
+.hero h1 .accent { color: var(--rust); }
+
+.hero-deck {
+  font-size: 18px;
+  line-height: 1.65;
+  color: var(--ink);
+  max-width: 520px;
+  border-top: 1px solid var(--border);
+  padding-top: 1.5rem;
+  opacity: 0;
+  animation: fadeIn 0.8s 0.4s forwards;
+}
+
+.hero-deck strong { color: var(--rust); }
+
+.hero-sidebar {
+  padding: 3rem 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.sidebar-block {
+  border: 1px solid var(--border);
+  padding: 1.5rem;
+  border-radius: 2px;
+  opacity: 0;
+  animation: fadeIn 0.7s forwards;
+}
+
+.sidebar-block:nth-child(1) { animation-delay: 0.5s; }
+.sidebar-block:nth-child(2) { animation-delay: 0.65s; }
+.sidebar-block:nth-child(3) { animation-delay: 0.8s; }
+
+.sidebar-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--rust);
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sidebar-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.sidebar-stat {
+  font-family: var(--bebas);
+  font-size: 48px;
+  color: var(--ink);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.sidebar-desc {
+  font-size: 12px;
+  color: var(--mid);
+  line-height: 1.5;
+}
+
+.sidebar-quote {
+  font-style: italic;
+  font-size: 15px;
+  color: var(--ink);
+  line-height: 1.6;
+  border-left: 3px solid var(--rust);
+  padding-left: 1rem;
+}
+
+/* DEFINITION BOX */
+.definition-band {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 4rem 3rem;
+}
+
+.definition-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 4rem;
+  align-items: start;
+}
+
+.def-label {
+  font-family: var(--bebas);
+  font-size: 80px;
+  line-height: 0.9;
+  color: var(--rust);
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+.def-content {}
+
+.def-word {
+  font-family: var(--bebas);
+  font-size: 56px;
+  letter-spacing: 0.04em;
+  color: var(--paper);
+  margin-bottom: 0.5rem;
+}
+
+.def-phonetic {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: rgba(242,237,228,0.4);
+  margin-bottom: 1.5rem;
+  letter-spacing: 0.08em;
+}
+
+.def-text {
+  font-size: 18px;
+  line-height: 1.8;
+  color: rgba(242,237,228,0.85);
+  max-width: 640px;
+  margin-bottom: 1.5rem;
+}
+
+.def-text strong { color: var(--rust-light); }
+
+.def-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-top: 2rem;
+}
+
+.def-compare-col {
+  padding: 1.5rem;
+  background: rgba(255,255,255,0.03);
+}
+
+.def-compare-col.highlight { background: rgba(200, 75, 17, 0.15); }
+
+.def-compare-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(242,237,228,0.4);
+  margin-bottom: 1rem;
+}
+
+.def-compare-label.accent { color: var(--rust-light); }
+
+.def-compare-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 0.6rem;
+  font-size: 13px;
+  color: rgba(242,237,228,0.75);
+  line-height: 1.5;
+}
+
+.def-compare-item .bullet { color: rgba(242,237,228,0.3); flex-shrink: 0; }
+.def-compare-item .bullet.red { color: var(--rust-light); }
+
+/* CODE COMPARISON */
+.code-section {
+  padding: 6rem 3rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.code-section-header {
+  display: flex;
+  align-items: baseline;
+  gap: 2rem;
+  margin-bottom: 3rem;
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 1rem;
+}
+
+.code-section-num {
+  font-family: var(--bebas);
+  font-size: 80px;
+  color: var(--border);
+  line-height: 1;
+}
+
+.code-section-title {
+  font-family: var(--bebas);
+  font-size: 40px;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+
+.code-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+}
+
+.code-panel {
+  border-radius: 4px;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s, transform 0.6s;
+}
+
+.code-panel.visible { opacity: 1; transform: translateY(0); }
+.code-panel:nth-child(2) { transition-delay: 0.15s; }
+
+.code-panel-header {
+  padding: 0.75rem 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.code-panel-header.old {
+  background: #2d2d2d;
+  color: #999;
+}
+
+.code-panel-header.new {
+  background: var(--rust);
+  color: var(--paper);
+}
+
+.code-dot { width: 8px; height: 8px; border-radius: 50%; }
+.code-dot.gray { background: #666; }
+.code-dot.white { background: rgba(255,255,255,0.6); }
+
+pre {
+  background: var(--code-bg);
+  color: #abb2bf;
+  padding: 1.5rem;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.75;
+  overflow-x: auto;
+}
+
+.kw { color: #c678dd; }
+.fn { color: #61afef; }
+.str { color: #98c379; }
+.cm { color: #5c6370; font-style: italic; }
+.hl { color: #E5C07B; }
+.ac { color: #C84B11; font-weight: 600; }
+.num { color: #d19a66; }
+
+/* USE CASES — newspaper columns */
+.usecases-section {
+  border-top: 3px double var(--ink);
+  border-bottom: 3px double var(--ink);
+  padding: 4rem 3rem;
+  background: var(--paper);
+}
+
+.usecases-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.usecases-masthead {
+  text-align: center;
+  margin-bottom: 3rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.usecases-masthead-title {
+  font-family: var(--bebas);
+  font-size: 56px;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+
+.usecases-masthead-sub {
+  font-style: italic;
+  font-size: 16px;
+  color: var(--mid);
+  margin-top: 0.5rem;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+}
+
+.col-item {
+  padding: 0 2rem 2rem;
+  border-right: 1px solid var(--border);
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.5s, transform 0.5s;
+}
+
+.col-item:last-child { border-right: none; }
+.col-item.visible { opacity: 1; transform: translateY(0); }
+.col-item:nth-child(2) { transition-delay: 0.1s; }
+.col-item:nth-child(3) { transition-delay: 0.2s; }
+.col-item:nth-child(4) { transition-delay: 0.3s; }
+
+.col-num {
+  font-family: var(--bebas);
+  font-size: 64px;
+  color: var(--border);
+  line-height: 1;
+  margin-bottom: 0.5rem;
+}
+
+.col-title {
+  font-family: var(--bebas);
+  font-size: 22px;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  margin-bottom: 0.75rem;
+  border-bottom: 2px solid var(--rust);
+  padding-bottom: 0.5rem;
+}
+
+.col-text {
+  font-size: 13px;
+  color: var(--mid);
+  line-height: 1.7;
+}
+
+.col-example {
+  margin-top: 1rem;
+  background: rgba(200, 75, 17, 0.06);
+  border-left: 2px solid var(--rust);
+  padding: 0.75rem;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--rust);
+  line-height: 1.5;
+  border-radius: 0 3px 3px 0;
+}
+
+/* INTERACTIVE TOGGLE */
+.toggle-section {
+  padding: 6rem 3rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.toggle-title {
+  font-family: var(--bebas);
+  font-size: 48px;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  margin-bottom: 0.5rem;
+}
+
+.toggle-sub {
+  font-size: 15px;
+  color: var(--mid);
+  font-style: italic;
+  margin-bottom: 3rem;
+}
+
+.toggle-tabs {
+  display: flex;
+  gap: 0;
+  border: 2px solid var(--ink);
+  width: fit-content;
+  margin-bottom: 2rem;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.tab-btn {
+  padding: 10px 24px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+  background: var(--paper);
+  color: var(--mid);
+}
+
+.tab-btn.active {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.tab-btn:not(:last-child) { border-right: 2px solid var(--ink); }
+
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+.contract-display {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+
+.contract-code-wrap {
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.contract-code-header {
+  background: var(--ink);
+  padding: 0.75rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: rgba(242,237,228,0.6);
+}
+
+.contract-code-header .filename { color: var(--rust-light); }
+
+.contract-explain {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.explain-item {
+  padding: 1.25rem;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  border-left: 3px solid var(--rust);
+}
+
+.explain-item-title {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--rust);
+  letter-spacing: 0.08em;
+  margin-bottom: 0.5rem;
+}
+
+.explain-item-body {
+  font-size: 13px;
+  color: var(--mid);
+  line-height: 1.6;
+}
+
+/* FOOTER */
+footer {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.footer-brand {
+  font-family: var(--bebas);
+  font-size: 28px;
+  letter-spacing: 0.06em;
+  color: var(--rust-light);
+}
+
+.footer-meta {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: rgba(242,237,228,0.4);
+  letter-spacing: 0.08em;
+}
+
+.footer-tags {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.ftag {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: rgba(242,237,228,0.5);
+  border: 1px solid rgba(242,237,228,0.15);
+  padding: 4px 10px;
+  border-radius: 3px;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; }
+  .hero-sidebar { border-top: 1px solid var(--border); padding: 2rem; }
+  .definition-inner { grid-template-columns: 1fr; gap: 2rem; }
+  .def-label { writing-mode: horizontal-tb; transform: none; font-size: 40px; }
+  .code-grid { grid-template-columns: 1fr; }
+  .columns { grid-template-columns: 1fr 1fr; }
+  .col-item { border-bottom: 1px solid var(--border); padding-bottom: 2rem; margin-bottom: 0; }
+  .contract-display { grid-template-columns: 1fr; }
+  .nav-top, .nav-main { padding: 0.6rem 1.5rem; }
+  .nav-logo { left: 1.5rem; }
+  .nav-logo img { width: 102px; }
+  .hero-main { padding: 3rem 1.5rem; }
+  footer { padding: 2rem 1.5rem; }
+  .toggle-section, .code-section, .usecases-section { padding: 4rem 1.5rem; }
+}
+
+@media (max-width: 600px) {
+  .columns { grid-template-columns: 1fr; }
+  .def-compare { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV — NEWSPAPER MASTHEAD -->
+<nav>
+  <div class="nav-top">
+    <span>DAY 04 / 30 — BUILDING FOR GENLAYER MAINNET</span>
+    <span>THE NEUROCREATIVE GAZETTE</span>
+    <span>#BUILDINPUBLIC</span>
+  </div>
+  <div class="nav-main">
+    <a href="#" class="nav-logo" aria-label="GenLayer Home">
+      <img src="https://cdn.prod.website-files.com/68108d68d0fc0cfa0c26dbc9/691359b724122b00cd9f6712_GenLayer_Logo_Black.svg" alt="GenLayer logo">
+    </a>
+    <div class="nav-rule"></div>
+    <div class="nav-title">INTELLIGENT CONTRACTS EXPLAINED</div>
+    <div class="nav-rule"></div>
+  </div>
+</nav>
+
+<!-- HERO — NEWSPAPER FRONT PAGE -->
+<div class="hero">
+  <div class="hero-main">
+    <div class="hero-kicker">Day 04 — The Core Primitive</div>
+    <h1>SMART<br>CONTRACTS<br><span class="accent">GREW UP.</span></h1>
+    <p class="hero-deck">
+      For a decade, smart contracts could only follow fixed rules. They were calculators — fast, trustless, and completely <strong>unable to think.</strong> GenLayer's Intelligent Contracts change everything. Here's exactly what they are and why they matter.
+    </p>
+  </div>
+
+  <div class="hero-sidebar">
+    <div class="sidebar-block">
+      <div class="sidebar-label">Key difference</div>
+      <div class="sidebar-stat">LLM</div>
+      <div class="sidebar-desc">The first smart contracts with native large language model support — no middleware, no oracle, no workaround.</div>
+    </div>
+    <div class="sidebar-block">
+      <div class="sidebar-label">Language</div>
+      <div class="sidebar-stat">PY</div>
+      <div class="sidebar-desc">Written in Python — the world's most popular language. Every AI developer can already build on GenLayer.</div>
+    </div>
+    <div class="sidebar-block">
+      <div class="sidebar-label">The shift</div>
+      <div class="sidebar-quote">"From contracts that compute to contracts that comprehend."</div>
+    </div>
+  </div>
+</div>
+
+<!-- DEFINITION -->
+<div class="definition-band">
+  <div class="definition-inner">
+    <div class="def-label">DEF</div>
+    <div class="def-content">
+      <div class="def-word">Intelligent Contract</div>
+      <div class="def-phonetic">/ ɪnˈtɛlɪdʒ(ə)nt ˈkɒntrækt / — noun</div>
+      <div class="def-text">
+        A self-executing program deployed on the GenLayer blockchain that can call <strong>large language models</strong>, access <strong>live web data</strong>, and make <strong>judgment-based decisions</strong> — all within a trustless, decentralised execution environment governed by Optimistic AI Consensus.
+      </div>
+
+      <div class="def-compare">
+        <div class="def-compare-col">
+          <div class="def-compare-label">Smart Contract (old)</div>
+          <div class="def-compare-item"><span class="bullet">—</span> Executes fixed, deterministic logic only</div>
+          <div class="def-compare-item"><span class="bullet">—</span> Cannot understand natural language</div>
+          <div class="def-compare-item"><span class="bullet">—</span> Needs oracles for real-world data</div>
+          <div class="def-compare-item"><span class="bullet">—</span> Written in Solidity / Vyper</div>
+          <div class="def-compare-item"><span class="bullet">—</span> Cannot browse the internet</div>
+        </div>
+        <div class="def-compare-col highlight">
+          <div class="def-compare-label accent">Intelligent Contract (GenLayer)</div>
+          <div class="def-compare-item"><span class="bullet red">+</span> Calls LLMs inline — GPT, Claude, Llama</div>
+          <div class="def-compare-item"><span class="bullet red">+</span> Understands and reasons with language</div>
+          <div class="def-compare-item"><span class="bullet red">+</span> Fetches live web data natively</div>
+          <div class="def-compare-item"><span class="bullet red">+</span> Written in Python — familiar to millions</div>
+          <div class="def-compare-item"><span class="bullet red">+</span> Browses the internet inside execution</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CODE COMPARISON -->
+<div class="code-section">
+  <div class="code-section-header">
+    <div class="code-section-num">01</div>
+    <div class="code-section-title">THE CODE TELLS THE WHOLE STORY</div>
+  </div>
+
+  <div class="code-grid" id="codeGrid">
+    <div class="code-panel">
+      <div class="code-panel-header old">
+        <div class="code-dot gray"></div>
+        <span>SOLIDITY — SMART CONTRACT</span>
+      </div>
+      <pre><span class="cm">// Can only follow rigid rules</span>
+<span class="kw">pragma</span> solidity ^<span class="num">0.8.0</span>;
+
+<span class="kw">contract</span> <span class="fn">InsuranceClaim</span> {
+  <span class="kw">mapping</span>(address => <span class="kw">uint</span>) claims;
+
+  <span class="kw">function</span> <span class="fn">payout</span>(
+    address user,
+    <span class="kw">uint</span> amount,
+    <span class="kw">bool</span> approved  <span class="cm">// ← who decided this?</span>
+  ) <span class="kw">public</span> {
+    <span class="cm">// No judgment possible.</span>
+    <span class="cm">// A human had to approve</span>
+    <span class="cm">// off-chain and pass it in.</span>
+    <span class="cm">// Trustless? Not really.</span>
+    <span class="kw">if</span> (approved) {
+      payable(user).<span class="fn">transfer</span>(amount);
+    }
+  }
+}</pre>
+    </div>
+
+    <div class="code-panel">
+      <div class="code-panel-header new">
+        <div class="code-dot white"></div>
+        <span>PYTHON — INTELLIGENT CONTRACT</span>
+      </div>
+      <pre><span class="cm"># Reads the world. Thinks. Acts.</span>
+<span class="kw">from</span> genlayer <span class="kw">import</span> IContract, llm, web
+
+<span class="kw">class</span> <span class="fn">InsuranceClaim</span>(IContract):
+
+  <span class="kw">def</span> <span class="fn">payout</span>(self, user: <span class="hl">str</span>, claim: <span class="hl">str</span>):
+    <span class="cm"># fetch real evidence from the web</span>
+    evidence = <span class="fn">web.search</span>(<span class="ac">f"flight {claim} delay"</span>)
+
+    <span class="cm"># ask the LLM to judge</span>
+    verdict = <span class="fn">llm.call</span>(<span class="ac">f"""
+      Was flight {claim} delayed >3hrs?
+      Evidence: {evidence}
+      Answer YES or NO only.
+    """</span>)
+
+    <span class="cm"># act on the judgment — trustlessly</span>
+    <span class="kw">if</span> <span class="ac">"YES"</span> <span class="kw">in</span> verdict:
+      self.<span class="fn">transfer</span>(user, <span class="num">500</span>)  <span class="cm"># pays out</span></pre>
+    </div>
+  </div>
+</div>
+
+<!-- USE CASES — NEWSPAPER COLUMNS -->
+<div class="usecases-section">
+  <div class="usecases-inner">
+    <div class="usecases-masthead">
+      <div class="usecases-masthead-title">WHAT YOU CAN BUILD</div>
+      <div class="usecases-masthead-sub">Four categories of use cases that were impossible before Intelligent Contracts</div>
+    </div>
+
+    <div class="columns" id="columns">
+      <div class="col-item">
+        <div class="col-num">01</div>
+        <div class="col-title">AUTONOMOUS INSURANCE</div>
+        <div class="col-text">Contracts that verify real events and pay out automatically. A flight delay triggers a payout. A crop failure verified by satellite data releases funds. No adjuster, no claim form, no waiting.</div>
+        <div class="col-example">→ "Did flight BA291 delay >3hrs on May 9?" — fetch, judge, pay.</div>
+      </div>
+
+      <div class="col-item">
+        <div class="col-num">02</div>
+        <div class="col-title">PREDICTION MARKETS</div>
+        <div class="col-text">Markets that resolve based on real-world information — not a trusted oracle that can be corrupted. The contract reads primary sources directly and reasons about the outcome itself.</div>
+        <div class="col-example">→ "Did Candidate X win the election?" — read election boards, consensus.</div>
+      </div>
+
+      <div class="col-item">
+        <div class="col-num">03</div>
+        <div class="col-title">AI AGENTS ON-CHAIN</div>
+        <div class="col-text">Autonomous agents that hold crypto, make decisions, execute trades — all governed by blockchain consensus. No centralised server. No company controlling the agent. Trustless AI that owns and spends.</div>
+        <div class="col-example">→ "Buy ETH if sentiment is positive today" — read, decide, execute.</div>
+      </div>
+
+      <div class="col-item">
+        <div class="col-num">04</div>
+        <div class="col-title">CONTENT MODERATION</div>
+        <div class="col-text">DAOs and platforms where content disputes are resolved by Intelligent Contract — reading the content, checking community rules, making a reasoned decision. No committee, no bias, fully transparent.</div>
+        <div class="col-example">→ "Does this post violate rule 4?" — read, reason, verdict on-chain.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- INTERACTIVE EXAMPLES -->
+<div class="toggle-section">
+  <div class="toggle-title">READ THREE REAL EXAMPLES</div>
+  <div class="toggle-sub">Click each contract to see how Intelligent Contracts work in practice</div>
+
+  <div class="toggle-tabs">
+    <button class="tab-btn active" onclick="switchTab('insurance')">Insurance</button>
+    <button class="tab-btn" onclick="switchTab('agent')">AI Agent</button>
+    <button class="tab-btn" onclick="switchTab('dao')">DAO Vote</button>
+  </div>
+
+  <!-- INSURANCE -->
+  <div class="tab-content active" id="tab-insurance">
+    <div class="contract-display">
+      <div class="contract-code-wrap">
+        <div class="contract-code-header">
+          <span class="filename">flight_insurance.py</span>
+          <span>Intelligent Contract</span>
+        </div>
+        <pre><span class="kw">class</span> <span class="fn">FlightInsurance</span>(IContract):
+  premium = <span class="num">10</span>  <span class="cm"># USD</span>
+  payout = <span class="num">500</span>  <span class="cm"># USD</span>
+
+  <span class="kw">def</span> <span class="fn">claim</span>(self, flight_num: <span class="hl">str</span>):
+    <span class="cm"># Browse flight tracking sites</span>
+    data = <span class="fn">web.fetch</span>(
+      <span class="ac">f"flightaware.com/{flight_num}"</span>
+    )
+    <span class="cm"># Ask LLM to interpret the data</span>
+    delayed = <span class="fn">llm.call</span>(<span class="ac">f"""
+      Was {flight_num} delayed
+      more than 3 hours?
+      Data: {data}
+      Answer: YES or NO
+    """</span>)
+    <span class="cm"># Execute automatically</span>
+    <span class="kw">if</span> <span class="ac">"YES"</span> <span class="kw">in</span> delayed:
+      self.<span class="fn">transfer</span>(
+        self.caller, self.payout
+      )</pre>
+      </div>
+      <div class="contract-explain">
+        <div class="explain-item">
+          <div class="explain-item-title">// WHAT THIS DOES</div>
+          <div class="explain-item-body">A user buys insurance for their flight. If delayed over 3 hours, they call <code>claim()</code> with their flight number. The contract checks the internet and pays out automatically.</div>
+        </div>
+        <div class="explain-item">
+          <div class="explain-item-title">// WHY IT'S TRUSTLESS</div>
+          <div class="explain-item-body">No human adjudicator. No insurance company employee approves the claim. Multiple validators independently verify the flight data and reach consensus. Math and AI — not trust.</div>
+        </div>
+        <div class="explain-item">
+          <div class="explain-item-title">// THE OLD WAY</div>
+          <div class="explain-item-body">You'd file a claim form. Wait 2 weeks. Get an email. Maybe get paid. Maybe not. This is instant, automatic, and fully transparent on the blockchain.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI AGENT -->
+  <div class="tab-content" id="tab-agent">
+    <div class="contract-display">
+      <div class="contract-code-wrap">
+        <div class="contract-code-header">
+          <span class="filename">trading_agent.py</span>
+          <span>Intelligent Contract</span>
+        </div>
+        <pre><span class="kw">class</span> <span class="fn">TradingAgent</span>(IContract):
+  budget = <span class="num">1000</span>  <span class="cm"># USDC</span>
+
+  <span class="kw">def</span> <span class="fn">daily_trade</span>(self):
+    <span class="cm"># Read today's crypto news</span>
+    news = <span class="fn">web.fetch</span>(
+      <span class="ac">"coindesk.com/markets"</span>
+    )
+    <span class="cm"># Get AI sentiment analysis</span>
+    signal = <span class="fn">llm.call</span>(<span class="ac">f"""
+      Based on this news, should
+      I buy ETH today?
+      News: {news}
+      Answer: BUY, SELL, or HOLD
+      with brief reason.
+    """</span>)
+    <span class="cm"># Execute the trade on-chain</span>
+    <span class="kw">if</span> <span class="ac">"BUY"</span> <span class="kw">in</span> signal:
+      self.<span class="fn">swap</span>(<span class="ac">"USDC"</span>, <span class="ac">"ETH"</span>, <span class="num">100</span>)
+    <span class="kw">elif</span> <span class="ac">"SELL"</span> <span class="kw">in</span> signal:
+      self.<span class="fn">swap</span>(<span class="ac">"ETH"</span>, <span class="ac">"USDC"</span>, <span class="num">100</span>)</pre>
+      </div>
+      <div class="contract-explain">
+        <div class="explain-item">
+          <div class="explain-item-title">// WHAT THIS DOES</div>
+          <div class="explain-item-body">An autonomous AI agent that holds crypto and makes daily trading decisions based on real news. It reads Coindesk, forms a view, and executes — all on-chain, all trustless.</div>
+        </div>
+        <div class="explain-item">
+          <div class="explain-item-title">// WHY THIS IS NEW</div>
+          <div class="explain-item-body">Before GenLayer, an AI agent needed a centralised server to run. That server could be shut down, hacked, or lied to. This agent lives on the blockchain — no one controls it.</div>
+        </div>
+        <div class="explain-item">
+          <div class="explain-item-title">// THE BIGGER PICTURE</div>
+          <div class="explain-item-body">Imagine thousands of these agents — managing treasuries, executing strategies, governing protocols. This is what autonomous AI x Web3 actually looks like when it's done right.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DAO VOTE -->
+  <div class="tab-content" id="tab-dao">
+    <div class="contract-display">
+      <div class="contract-code-wrap">
+        <div class="contract-code-header">
+          <span class="filename">dao_moderation.py</span>
+          <span>Intelligent Contract</span>
+        </div>
+        <pre><span class="kw">class</span> <span class="fn">ContentModerator</span>(IContract):
+  rules = <span class="ac">"No spam, no hate speech,
+          no misinformation"</span>
+
+  <span class="kw">def</span> <span class="fn">review_post</span>(
+    self, post_id: <span class="hl">str</span>, content: <span class="hl">str</span>
+  ):
+    <span class="cm"># Check against DAO rules</span>
+    verdict = <span class="fn">llm.call</span>(<span class="ac">f"""
+      DAO Rules: {self.rules}
+
+      Post content: {content}
+
+      Does this post violate
+      any DAO rules?
+      Answer: REMOVE or KEEP
+      with specific rule cited.
+    """</span>)
+    <span class="cm"># Act on decision transparently</span>
+    <span class="kw">if</span> <span class="ac">"REMOVE"</span> <span class="kw">in</span> verdict:
+      self.<span class="fn">remove_post</span>(post_id)
+      self.<span class="fn">slash</span>(self.caller, <span class="num">10</span>)</pre>
+      </div>
+      <div class="contract-explain">
+        <div class="explain-item">
+          <div class="explain-item-title">// WHAT THIS DOES</div>
+          <div class="explain-item-body">A DAO deploys this contract as its content moderator. Any post can be submitted for review. The contract reads the DAO's rules, evaluates the content, and makes a decision — on-chain and transparent.</div>
+        </div>
+        <div class="explain-item">
+          <div class="explain-item-title">// WHY IT'S FAIR</div>
+          <div class="explain-item-body">No single moderator with personal bias. No company deciding what's allowed. The rules are public, the reasoning is verifiable, and every decision is recorded on the blockchain forever.</div>
+        </div>
+        <div class="explain-item">
+          <div class="explain-item-title">// THE SLASH MECHANIC</div>
+          <div class="explain-item-body">If a post is removed, the submitter loses 10 tokens — a stake-based deterrent for bad actors. The economics are built into the contract, not enforced by humans.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-brand">GENLAYER</div>
+  <div class="footer-meta">DAY 04 / 30 — INTELLIGENT CONTRACTS EXPLAINED</div>
+  <div class="footer-tags">
+    <span class="ftag">#GenLayer</span>
+    <span class="ftag">#IntelligentContracts</span>
+    <span class="ftag">#Web3</span>
+    <span class="ftag">#BuildInPublic</span>
+  </div>
+</footer>
+
+<script>
+  // Intersection observer
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(el => {
+      if (el.isIntersecting) el.target.classList.add('visible');
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.code-panel, .col-item').forEach(el => observer.observe(el));
+
+  // Tab switcher
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    event.target.classList.add('active');
+  }
+</script>
+</body>
+</html>
